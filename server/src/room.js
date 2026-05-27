@@ -21,7 +21,9 @@ class Room {
   }
 
   getRole(socketId) {
-    return socketId === this.players.playerA ? 'playerA' : 'playerB';
+    if (socketId === this.players.playerA) return 'playerA';
+    if (socketId === this.players.playerB) return 'playerB';
+    return null;
   }
 }
 
