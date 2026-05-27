@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>默契星空</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="stars-container" class="stars"></div>
+
+  <div id="lobby-screen" class="container">
+    <div style="flex:1;"></div>
+
+    <h1 class="title">默契星空</h1>
+    <p class="subtitle">COUPLE · PUZZLE</p>
+
+    <button id="btn-create" class="btn btn-primary">创建新房间</button>
+
+    <div class="divider">或输入房间号加入</div>
+
+    <input id="input-code" class="input-code" type="text" inputmode="numeric"
+           maxlength="6" placeholder="6位房间号" autocomplete="off">
+
+    <button id="btn-join" class="btn" style="background:rgba(255,255,255,0.06);
+           border:1px solid rgba(255,255,255,0.12);color:#e0d8f0;">加入房间</button>
+
+    <div id="status" class="status-text hidden"></div>
+    <div style="flex:1;"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
