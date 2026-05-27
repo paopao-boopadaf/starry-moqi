@@ -40,12 +40,23 @@ describe('LEVELS', () => {
     assert.equal(LEVELS.length, 8);
   });
 
-  it('each level has level number, playerA, playerB', () => {
+  it('each level has level number and valid structure', () => {
     LEVELS.forEach((lvl, i) => {
       assert.equal(lvl.level, i + 1);
-      assert.ok(lvl.playerA);
-      assert.ok(lvl.playerB);
-      assert.ok(Array.isArray(lvl.playerB.options));
+      assert.ok(lvl.type);
+      if (lvl.type === 'single') {
+        assert.ok(lvl.playerA);
+        assert.ok(lvl.playerB);
+        assert.ok(Array.isArray(lvl.playerB.options));
+      } else if (lvl.type === 'double') {
+        assert.ok(lvl.rounds);
+        assert.ok(Array.isArray(lvl.rounds));
+        lvl.rounds.forEach(r => {
+          assert.ok(r.playerA);
+          assert.ok(r.playerB);
+          assert.ok(Array.isArray(r.playerB.options));
+        });
+      }
     });
   });
 });

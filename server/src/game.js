@@ -31,8 +31,6 @@ const LEVELS = [
   },
   {
     level: 6,
-    playerA: { word: '太阳', taboo: null },
-    playerB: { options: ['太阳', '月亮', '星星', '云朵'] },
     rounds: [
       {
         playerA: { word: '太阳', taboo: null },
