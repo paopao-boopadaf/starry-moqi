@@ -1,0 +1,15 @@
+{
+  "name": "starry-moqi",
+  "version": "1.0.0",
+  "description": "Couple puzzle game - describe and guess",
+  "main": "server/src/index.js",
+  "scripts": {
+    "start": "node server/src/index.js",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  }
+}
