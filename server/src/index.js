@@ -3,11 +3,13 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const { RoomManager } = require('./room');
-const { getLevel, checkAnswer } = require('./game');
+const { LEVELS, getLevel, checkAnswer } = require('./game');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: { origin: process.env.CORS_ORIGIN || '*' }
+});
 const rm = new RoomManager();
 
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
@@ -21,6 +23,7 @@ function buildLevelData(level, role, room) {
 
   if (level.type === 'double') {
     const round = level.rounds[room.roundIndex];
+    if (!round) return {};
     if (effectiveRole === 'playerA') {
       return { word: round.playerA.word, taboo: round.playerA.taboo };
     } else {
@@ -46,7 +49,7 @@ function sendLevelToPlayers(room, io) {
 
   io.to(room.players.playerA).emit('level-start', {
     level: room.currentLevel,
-    totalLevels: 8,
+    totalLevels: LEVELS.length,
     role: level.isSwap ? 'guesser' : 'describer',
     data: dataA,
     timeLimit: level.timeLimit
@@ -54,7 +57,7 @@ function sendLevelToPlayers(room, io) {
 
   io.to(room.players.playerB).emit('level-start', {
     level: room.currentLevel,
-    totalLevels: 8,
+    totalLevels: LEVELS.length,
     role: level.isSwap ? 'describer' : 'guesser',
     data: dataB,
     timeLimit: level.timeLimit
@@ -62,9 +65,15 @@ function sendLevelToPlayers(room, io) {
 
   room.gameState = 'PLAYING';
 
+  // Always clear any previous timer first
+  if (room.countdownTimer) {
+    clearTimeout(room.countdownTimer);
+    room.countdownTimer = null;
+  }
+
   if (level.timeLimit) {
-    if (room.countdownTimer) clearTimeout(room.countdownTimer);
     room.countdownTimer = setTimeout(() => {
+      if (room.gameState !== 'PLAYING') return;
       io.to(room.players.playerA).emit('answer-result', { correct: false, message: '时间到！再试一次' });
       io.to(room.players.playerB).emit('answer-result', { correct: false, message: '时间到！再试一次' });
       sendLevelToPlayers(room, io);
@@ -80,6 +89,8 @@ io.on('connection', (socket) => {
     if (code) {
       socket.join(code);
       socket.emit('room-created', { roomCode: code });
+    } else {
+      console.error('Failed to generate room code');
     }
   });
 
@@ -103,21 +114,24 @@ io.on('connection', (socket) => {
     if (!room || room.gameState !== 'PLAYING') return;
 
     const level = getLevel(room.currentLevel);
-    if (!level) return;
+    if (!level) {
+      console.error(`No level found for currentLevel=${room.currentLevel}`);
+      return;
+    }
 
     const correct = checkAnswer(level, answer, room.roundIndex);
 
     if (correct) {
       if (level.type === 'double' && room.roundIndex === 0) {
         room.roundIndex = 1;
-        if (room.countdownTimer) clearTimeout(room.countdownTimer);
+        if (room.countdownTimer) { clearTimeout(room.countdownTimer); room.countdownTimer = null; }
         sendLevelToPlayers(room, io);
         return;
       }
 
       room.gameState = 'LEVEL_COMPLETE';
       room.roundIndex = 0;
-      if (room.countdownTimer) clearTimeout(room.countdownTimer);
+      if (room.countdownTimer) { clearTimeout(room.countdownTimer); room.countdownTimer = null; }
 
       io.to(room.code).emit('answer-result', { correct: true });
 
@@ -134,10 +148,7 @@ io.on('connection', (socket) => {
       }, 3000);
     } else {
       io.to(room.code).emit('answer-result', { correct: false, message: '不太对，再想想？' });
-      if (level.timeLimit) {
-        if (room.countdownTimer) clearTimeout(room.countdownTimer);
-        sendLevelToPlayers(room, io);
-      }
+      // Do NOT reset the timer on wrong answer — let the original countdown continue
     }
   });
 
@@ -167,3 +178,6 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+process.on('SIGTERM', () => { rm.destroy(); server.close(); });
+process.on('SIGINT', () => { rm.destroy(); server.close(); });
