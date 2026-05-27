@@ -65,6 +65,9 @@ function getLevel(n) {
 
 function checkAnswer(level, answer, roundIndex) {
   if (level.type === 'double') {
+    if (typeof roundIndex !== 'number' || roundIndex < 0 || roundIndex >= level.rounds.length) {
+      return false;
+    }
     const correct = level.rounds[roundIndex].playerB.options[0];
     return answer === correct;
   }

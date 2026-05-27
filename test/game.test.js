@@ -33,6 +33,14 @@ describe('checkAnswer', () => {
     assert.equal(checkAnswer(level, answer1, 0), true);
     assert.equal(checkAnswer(level, answer1, 1), false);
   });
+
+  it('returns false for invalid roundIndex on double level', () => {
+    const level = getLevel(6);
+    const answer1 = level.rounds[0].playerB.options[0];
+    assert.equal(checkAnswer(level, answer1, undefined), false);
+    assert.equal(checkAnswer(level, answer1, -1), false);
+    assert.equal(checkAnswer(level, answer1, 99), false);
+  });
 });
 
 describe('LEVELS', () => {
