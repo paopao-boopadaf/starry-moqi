@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>默契星空 - 游戏中</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="stars-container" class="stars"></div>
+
+  <div id="game-screen" class="container hidden">
+    <div class="game-header">
+      <div class="level-badge">第 <span id="current-level">1</span>/<span id="total-levels">8</span> 关</div>
+      <div id="timer" class="timer">60s</div>
+    </div>
+
+    <div id="role-label" class="role-label"></div>
+    <div id="game-main" class="game-main"></div>
+    <div id="game-status" class="status-text"></div>
+  </div>
+
+  <div id="feedback" class="feedback-overlay hidden">
+    <div id="feedback-emoji" class="emoji"></div>
+    <div id="feedback-message" class="message"></div>
+    <div id="feedback-sub" class="sub-message"></div>
+  </div>
+
+  <div id="game-over" class="game-over-screen feedback-overlay hidden">
+    <div class="final-emoji">🌟</div>
+    <div class="final-message">恭喜通关！</div>
+    <div class="final-sub">你们是天生一对 ❤️</div>
+  </div>
+
+  <div id="error-toast" class="error-toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
